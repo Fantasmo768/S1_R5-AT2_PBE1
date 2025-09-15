@@ -9,28 +9,30 @@ app.use(express.json());
 app.post("/soma", (req, res) => {
 
     try {
-        const { numeros } = req.body; //Constante do que será enviado no corpo
+        const { numeros } = req.body; //Constante de números que será enviado no corpo da requisição
 
-        //Checagem para ver se é uma array
+        //Checagem de array
         if (!Array.isArray(numeros)) {
             return res.status(400).json({ message: "O número não é uma array" })
         }
-
-        //Checagem para ver se os números existem
+        
+        //Checagem para ver se existe números
         if (!numeros || numeros.length == 0) {
             return res.status(400).json({ messaeg: "Você não inseriu os números" })
         }
 
-        //Realizando a soma utilizando reduce
+
+        //Realizando a soma dos números
         soma = numeros.reduce((somaNumero, numeroAtual) => {
-            if (isNaN(numeroAtual)) { //Se algum dos números não for um número ele não realiza o cálculo
-                return res.status(400).json({ message: "Algum dos seus número não é um número" });
+            if (!isNaN(numeroAtual)) { //Se o número atual for um número ele realiza a soma
+                return somaNumero + numeroAtual;
+            } else if (isNaN(numeroAtual)) { //Caso contrário ele não faz nada
+                return somaNumero;
             }
-            return somaNumero + numeroAtual; //Fazendo a soma
         }, 0);
 
         return res.status(200).json({ message: `A soma dos números é ${soma}` });
-    } catch (error) { //Capturando erros
+    } catch (error) { //Capturando o erro
         console.error(error);
         return res.status(500).json({ message: `Erro interno do servidor ${error}` });
     }
